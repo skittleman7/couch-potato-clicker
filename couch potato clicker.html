@@ -1,0 +1,357 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BINGE TITAN: INFINITY</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Share+Tech+Mono&display=swap');
+
+
+        :root {
+            --p: #ff00ff; --c: #00ffff; --g: #ffd700; --bg: #05000a;
+            --font-main: 'Share Tech Mono', monospace;
+            --font-title: 'Orbitron', sans-serif;
+        }
+
+
+        /* --- THE ERA ENGINE --- */
+        body.era-0 { --p: #ff00ff; --c: #00ffff; background: #05000a; }
+        body.era-1 { --p: #00ff00; --c: #ffff00; filter: contrast(1.1) sepia(0.2); }
+        body.era-2 { --p: #ff0000; --c: #00ff00; background: #000; }
+        body.era-3 { --p: #ffffff; --c: #00ffff; background: #000; box-shadow: inset 0 0 100px #00ffff22; }
+
+
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: crosshair; }
+        body { background: var(--bg); color: white; font-family: var(--font-main); display: flex; flex-direction: column; height: 100vh; overflow: hidden; transition: 1s; }
+
+
+        /* --- NAVIGATION --- */
+        nav { background: #000; display: flex; border-bottom: 2px solid var(--p); z-index: 1000; }
+        .nav-btn { flex: 1; padding: 15px; border: none; background: none; color: white; font-family: var(--font-title); font-size: 0.7rem; cursor: pointer; transition: 0.3s; }
+        .nav-btn.active { background: var(--p); color: black; font-weight: 900; }
+
+
+        /* --- LAYOUT --- */
+        main { display: flex; flex: 1; overflow: hidden; }
+        .viewport { flex: 1.5; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #1a0033 0%, #05000a 100%); }
+        .sidebar { width: 400px; background: rgba(0,0,0,0.9); border-left: 1px solid var(--c); display: flex; flex-direction: column; }
+
+
+        /* --- UI ELEMENTS --- */
+        .score-box { text-align: center; position: absolute; top: 20px; z-index: 10; }
+        .power-text { font-family: var(--font-title); font-size: 4rem; color: var(--c); text-shadow: 0 0 20px var(--c); }
+        
+        #remote { font-size: 140px; user-select: none; transition: 0.1s; animation: pulse 2s infinite; filter: drop-shadow(0 0 20px var(--p)); z-index: 5; }
+        #remote:active { transform: scale(0.9) rotate(5deg); }
+
+
+        .particle { position: absolute; width: 4px; height: 4px; background: var(--c); pointer-events: none; border-radius: 50%; }
+
+
+        /* --- SHOP & TABS --- */
+        .tab-content { display: none; flex: 1; overflow-y: auto; padding: 15px; }
+        .tab-content.active { display: block; }
+        
+        .card { background: rgba(255,255,255,0.03); border: 1px solid #333; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-radius: 4px; }
+        .card:hover { border-color: var(--p); background: rgba(255,0,255,0.05); }
+        
+        .buy-btn { background: transparent; color: var(--c); border: 1px solid var(--c); padding: 5px 10px; font-family: inherit; font-weight: bold; cursor: pointer; }
+        .buy-btn:disabled { opacity: 0.2; border-color: #444; color: #444; }
+
+
+        /* --- ARCHIVES (STICKERS) --- */
+        .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .sticker { aspect-ratio: 1; background: #111; border: 1px dashed #444; display: flex; align-items: center; justify-content: center; font-size: 2rem; filter: grayscale(1); opacity: 0.3; position: relative; }
+        .sticker.unlocked { filter: grayscale(0); opacity: 1; border: 1px solid var(--g); background: rgba(255,215,0,0.1); }
+        .sticker-tooltip { position: absolute; bottom: 0; font-size: 0.5rem; background: black; width: 100%; text-align: center; display: none; }
+        .sticker.unlocked:hover .sticker-tooltip { display: block; }
+
+
+        /* --- BOSS & NEWS --- */
+        #boss-layer { position: absolute; inset: 0; background: rgba(255,0,0,0.2); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200; border: 10px solid red; }
+        .hp-cont { width: 80%; height: 30px; border: 2px solid white; background: #000; margin-top: 20px; }
+        #hp-fill { height: 100%; width: 100%; background: red; transition: 0.1s; }
+
+
+        .ticker { height: 30px; background: #000; border-top: 1px solid var(--p); line-height: 30px; overflow: hidden; white-space: nowrap; color: var(--p); font-size: 0.8rem; }
+
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    </style>
+</head>
+<body class="era-0">
+
+
+    <nav>
+        <button class="nav-btn active" onclick="showTab('game-tab', this)">BINGE-DRIVE</button>
+        <button class="nav-btn" onclick="showTab('shop-tab', this)">HARDWARE</button>
+        <button class="nav-btn" onclick="showTab('market-tab', this)">BLACK MARKET</button>
+        <button class="nav-btn" onclick="showTab('archive-tab', this)">ARCHIVES</button>
+    </nav>
+
+
+    <main>
+        <div class="viewport" id="click-zone">
+            <div id="boss-layer">
+                <h1 style="color:white; font-family:Orbitron;">BOSS: THE DATA CAP</h1>
+                <p>CLICK THE REMOTE TO BLAST THE SIGNAL!</p>
+                <div class="hp-cont"><div id="hp-fill"></div></div>
+            </div>
+
+
+            <div class="score-box">
+                <p id="rank-name" style="color:var(--p); letter-spacing: 5px;">COUCH POTATO</p>
+                <h1 class="power-text" id="power-display">0%</h1>
+                <p id="pps-display" style="color:var(--c)">PPS: 0</p>
+            </div>
+
+
+            <div id="remote" onclick="handleInput(event)">🎮</div>
+
+
+            <div style="position:absolute; bottom:50px; text-align:center;">
+                <p style="color:var(--g); font-size:0.8rem;">TITAN LEVEL: <span id="prestige-val">1</span></p>
+                <div id="active-buffs" style="color:var(--c); font-size:0.7rem;"></div>
+            </div>
+
+
+            <div class="ticker" style="position:absolute; bottom:0; width:100%;">
+                <marquee id="news">SYSTEMS ONLINE... NO SUNLIGHT DETECTED... ALL HAIL THE BINGE...</marquee>
+            </div>
+        </div>
+
+
+        <div class="sidebar">
+            <div id="shop-tab" class="tab-content active">
+                <div id="shop-items"></div>
+                <button id="ascend-btn" onclick="ascend()" style="display:none; width:100%; padding:15px; background:var(--g); border:none; font-family:Orbitron; font-weight:900; margin-top:20px;">ASCEND TO TITAN</button>
+            </div>
+
+
+            <div id="market-tab" class="tab-content">
+                <h3 style="color:var(--p); margin-bottom:15px;">CONSUMABLE BOOSTERS</h3>
+                <div id="market-items"></div>
+            </div>
+
+
+            <div id="archive-tab" class="tab-content">
+                <h3 style="color:var(--g); margin-bottom:15px;">ACHIEVEMENT STICKERS</h3>
+                <div class="sticker-grid" id="sticker-grid"></div>
+            </div>
+        </div>
+    </main>
+
+
+    <script>
+        // --- DATA ---
+        let game = {
+            power: 0, pps: 0, click: 1, prestige: 1, era: 0,
+            upgrades: {}, archive: [], market: {}, 
+            buff: 1, boss: false, hp: 100
+        };
+
+
+        const SHOP_DB = [
+            { id: 'u1', name: 'Zinc AA', cost: 15, p: 1, type: 'c' },
+            { id: 'u2', name: 'Binge Bot', cost: 100, p: 2, type: 'p' },
+            { id: 'u3', name: 'Alkaline', cost: 500, p: 10, type: 'c' },
+            { id: 'u4', name: 'Fiber Link', cost: 2000, p: 45, type: 'p' },
+            { id: 'u5', name: 'Server Basement', cost: 12000, p: 200, type: 'p' },
+            { id: 'u6', name: 'Neural Link', cost: 75000, p: 1500, type: 'p' },
+            { id: 'u7', name: 'Satellite Hijack', cost: 400000, p: 8000, type: 'p' }
+        ];
+
+
+        const MARKET_DB = [
+            { id: 'm1', name: 'Energy Drink', cost: 5000, dur: 30, mult: 2, desc: '2x Tapping Power' },
+            { id: 'm2', name: 'Router Overclock', cost: 25000, dur: 60, mult: 3, desc: '3x PPS Power' }
+        ];
+
+
+        const ARCHIVE_DB = [
+            { id: 'a1', icon: '🥔', req: 100, name: 'True Potato' },
+            { id: 'a2', icon: '🖱️', req: 500, name: 'Click Happy', type: 'click' },
+            { id: 'a3', icon: '📺', req: 10000, name: 'Square Eyes' },
+            { id: 'a4', icon: '🍿', req: 100000, name: 'Snack King' },
+            { id: 'a5', icon: '⚡', req: 1000000, name: 'Titan Born' },
+            { id: 'a6', icon: '💀', req: 5, name: 'Boss Slayer', type: 'boss' }
+        ];
+
+
+        // --- ENGINE ---
+        function init() {
+            const shop = document.getElementById('shop-items');
+            SHOP_DB.forEach(i => {
+                game.upgrades[i.id] = { lv: 0, cost: i.cost };
+                shop.innerHTML += `<div class="card"><div><b>${i.name}</b><br><small id="c-${i.id}">$${i.cost}</small></div><button class="buy-btn" id="b-${i.id}" onclick="buy('${i.id}')">BUY</button></div>`;
+            });
+
+
+            const market = document.getElementById('market-items');
+            MARKET_DB.forEach(m => {
+                market.innerHTML += `<div class="card"><div><b>${m.name}</b><br><small>${m.desc}</small><br><span style="color:var(--p)">$${m.cost}</span></div><button class="buy-btn" onclick="buyMarket('${m.id}')">USE</button></div>`;
+            });
+
+
+            const grid = document.getElementById('sticker-grid');
+            ARCHIVE_DB.forEach(a => {
+                grid.innerHTML += `<div class="sticker" id="ach-${a.id}">${a.icon}<div class="sticker-tooltip">${a.name}</div></div>`;
+            });
+
+
+            setInterval(tick, 100);
+            setInterval(checkEvents, 25000);
+            updateUI();
+        }
+
+
+        function handleInput(e) {
+            if(game.boss) {
+                game.hp -= 5;
+                document.getElementById('hp-fill').style.width = game.hp + "%";
+                if(game.hp <= 0) winBoss();
+                spawnParticles(e.pageX, e.pageY, 'red');
+                return;
+            }
+            let gain = game.click * game.prestige * (game.market['m1'] ? 2 : 1);
+            game.power += gain;
+            spawnParticles(e.pageX, e.pageY, 'var(--c)');
+        }
+
+
+        function tick() {
+            let mult = game.prestige * (game.market['m2'] ? 3 : 1);
+            if(!game.boss) game.power += (game.pps * mult) / 10;
+            updateUI();
+            checkEra();
+            checkArchives();
+        }
+
+
+        function buy(id) {
+            let u = SHOP_DB.find(x => x.id === id);
+            let s = game.upgrades[id];
+            if(game.power >= s.cost) {
+                game.power -= s.cost;
+                s.lv++;
+                if(u.type === 'c') game.click += u.p; else game.pps += u.p;
+                s.cost = Math.ceil(s.cost * 1.55);
+                updateUI();
+            }
+        }
+
+
+        function buyMarket(id) {
+            let m = MARKET_DB.find(x => x.id === id);
+            if(game.power >= m.cost) {
+                game.power -= m.cost;
+                game.market[id] = true;
+                setTimeout(() => delete game.market[id], m.dur * 1000);
+                updateUI();
+            }
+        }
+
+
+        function spawnParticles(x, y, color) {
+            for(let i=0; i<5; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = x + 'px'; p.style.top = y + 'px';
+                p.style.background = color;
+                document.body.appendChild(p);
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 50 + 20;
+                p.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`, opacity: 0 }], { duration: 600 });
+                setTimeout(() => p.remove(), 600);
+            }
+        }
+
+
+        function checkArchives() {
+            ARCHIVE_DB.forEach(a => {
+                let unlocked = false;
+                if(!a.type && game.power >= a.req) unlocked = true;
+                if(a.type === 'click' && game.click >= a.req) unlocked = true;
+                
+                if(unlocked && !game.archive.includes(a.id)) {
+                    game.archive.push(a.id);
+                    document.getElementById('ach-' + a.id).classList.add('unlocked');
+                    notify("ACHIEVEMENT UNLOCKED: " + a.name);
+                }
+            });
+        }
+
+
+        function checkEra() {
+            const b = document.body;
+            if(game.power >= 1000000) { game.era = 3; b.className = 'era-3'; }
+            else if(game.power >= 100000) { game.era = 2; b.className = 'era-2'; }
+            else if(game.power >= 5000) { game.era = 1; b.className = 'era-1'; }
+        }
+
+
+        function checkEvents() {
+            if(game.power > 10000 && !game.boss && Math.random() > 0.6) {
+                game.boss = true; game.hp = 100;
+                document.getElementById('boss-layer').style.display = 'flex';
+                notify("WARNING: DATA CAP DETECTED! CLEAR THE SIGNAL!");
+            }
+        }
+
+
+        function winBoss() {
+            game.boss = false;
+            document.getElementById('boss-layer').style.display = 'none';
+            game.power += (game.pps * 500);
+            notify("SIGNAL CLEAR! +500s POWER GAINED!");
+        }
+
+
+        function updateUI() {
+            document.getElementById('power-display').innerText = Math.floor(game.power).toLocaleString() + "%";
+            let mult = game.prestige * (game.market['m2'] ? 3 : 1);
+            document.getElementById('pps-display').innerText = "PPS: " + (game.pps * mult).toLocaleString();
+            document.getElementById('prestige-val').innerText = game.prestige;
+            
+            SHOP_DB.forEach(i => {
+                const b = document.getElementById('b-' + i.id);
+                if(b) {
+                    b.disabled = game.power < game.upgrades[i.id].cost;
+                    document.getElementById('c-' + i.id).innerText = "$" + game.upgrades[i.id].cost.toLocaleString();
+                }
+            });
+
+
+            document.getElementById('ascend-btn').style.display = game.power >= 1000000 ? 'block' : 'none';
+            document.getElementById('active-buffs').innerText = (game.market['m1'] ? "[SPEED] " : "") + (game.market['m2'] ? "[NETWORK] " : "");
+        }
+
+
+        function showTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+        }
+
+
+        function notify(msg) {
+            document.getElementById('news').innerText = ">>> " + msg;
+            setTimeout(() => { document.getElementById('news').innerText = "BINGE STATUS: OPTIMAL..."; }, 4000);
+        }
+
+
+        function ascend() {
+            if(confirm("Ascend to the next Dimension? You lose everything for a x10 multiplier!")) {
+                game.prestige *= 10; game.power = 0; game.pps = 0; game.click = 1;
+                game.era = 0; game.upgrades = {};
+                location.reload(); 
+            }
+        }
+
+
+        init();
+    </script>
+</body>
+</html>
